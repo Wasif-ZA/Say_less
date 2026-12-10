@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same Page</title>
+<meta name="claude:search" content="Same Page is a daily game for two people sharing one phone. Each day brings five new questions: guess your partner's answer, pick the same option, or agree on who is more likely to do something. Cards flip side by side to reveal matches, and a sync score and streak track every day, like a pocket version of a newlywed quiz show.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a little flirty; never cheesy.
+   IDEA: the quiz-show answer cards two people hold up at the same time.
+   PICTURE: two paper cards, one per person, that flip together on reveal.
+   COLOUR and TYPE: cherry field, blush paper, butter-yellow accent; DM Serif Display + Outfit.
+   LAYOUT: one centred column, a phone first; the card pair is the stage. */
+:root{color-scheme:light dark;--bg:light-dark(#ffe1d8,#4a0a1c);--ink:light-dark(#4a0a1c,#ffe9e3);--soft:light-dark(#8a3a4c,#e9a9b5);--paper:light-dark(#fffaf7,#fff4ef);--pink:#ff7a93;--cherry:#b3123c;--sun:#ffd23f;--card-ink:#3b0716}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh}
+main{max-width:520px;margin:0 auto;padding:clamp(20px,5vw,40px) 18px 48px;display:flex;flex-direction:column;gap:18px;min-height:100dvh}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,11vw,52px)}h2{font-size:clamp(28px,7.5vw,36px)}
+p{margin:0}.sub{color:var(--soft)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top .brand{font-family:"DM Serif Display",serif;font-size:22px}
+.chip{background:var(--cherry);color:#fff;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:500;white-space:nowrap}
+button,input{font:inherit}
+.btn{appearance:none;border:0;border-radius:16px;min-height:56px;padding:12px 20px;font-weight:700;font-size:18px;background:var(--cherry);color:#fff;cursor:pointer;box-shadow:0 5px 0 #6d0a24;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #6d0a24}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
+.btn.sun{background:var(--sun);color:var(--card-ink);box-shadow:0 5px 0 #b38a00}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.btn[disabled]{opacity:.45;cursor:default}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+input{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--soft);background:var(--paper);color:var(--card-ink);padding:10px 14px;font-size:18px}
+label{font-weight:500;display:block;margin-bottom:6px}
+.stage{display:grid;place-items:center;padding:12px 0}
+.stage svg{width:100%;max-width:400px;height:auto}
+.q{background:var(--paper);color:var(--card-ink);border-radius:22px;padding:22px 20px;box-shadow:0 12px 30px #0003;position:relative}
+.q .kind{font-size:14px;font-weight:700;color:var(--cherry);margin-bottom:6px}
+.q h2{color:var(--card-ink)}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{appearance:none;text-align:left;min-height:54px;border-radius:14px;border:2px solid #f1cdd3;background:#fff;color:var(--card-ink);padding:12px 16px;font-size:17px;font-weight:500;cursor:pointer}
+.opt.on{border-color:var(--cherry);background:#ffe8ec}
+.opt.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.who .opt{text-align:center;font-family:"DM Serif Display",serif;font-size:24px;min-height:90px}
+.cover{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:20px;background:var(--cherry);color:#fff;border-radius:28px;padding:36px 22px;cursor:pointer;min-height:420px}
+.cover .big{font-family:"DM Serif Display",serif;font-size:clamp(44px,13vw,64px);line-height:1}
+.cover .eye{font-size:15px;opacity:.85}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;perspective:900px}
+.card{position:relative;min-height:190px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.3,1.2)}
+.card:nth-child(1){transform:rotate(-3deg) rotateY(180deg)}.card:nth-child(2){transform:rotate(3deg) rotateY(180deg);transition-delay:.15s}
+.flip .card:nth-child(1){transform:rotate(-3deg)}.flip .card:nth-child(2){transform:rotate(3deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 24px #0004}
+.front{background:var(--paper);color:var(--card-ink)}
+.back{background:var(--cherry);color:#fff;transform:rotateY(180deg);display:grid;place-items:center;font-family:"DM Serif Display",serif;font-size:40px}
+.front .nm{font-size:14px;font-weight:700;color:var(--cherry)}
+.front .ans{font-family:"DM Serif Display",serif;font-size:clamp(21px,6vw,26px);line-height:1.1;overflow-wrap:anywhere}
+.front .tag{font-size:13px;color:#8a3a4c}
+.verdict{text-align:center;min-height:64px;opacity:0;transform:scale(.8);transition:.4s .9s}
+.flip~.verdict{opacity:1;transform:none}
+.verdict .v{font-family:"DM Serif Display",serif;font-size:34px}
+.pips{display:flex;gap:6px;justify-content:center}
+.pip{width:30px;height:8px;border-radius:9px;background:color-mix(in srgb,var(--ink) 20%,transparent)}
+.pip.hit{background:var(--sun)}.pip.miss{background:var(--pink)}.pip.now{background:var(--ink)}
+.score{font-family:"DM Serif Display",serif;font-size:clamp(88px,30vw,140px);line-height:.9;text-align:center;color:var(--cherry)}
+:root:not([data-theme=light]) .score{color:light-dark(var(--cherry),var(--sun))}
+.score small{font-size:.4em}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:13px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.day.p{background:var(--cherry);color:#fff;font-weight:700}.day.t{outline:2px dashed var(--ink)}
+.talk{background:var(--sun);color:var(--card-ink);border-radius:20px;padding:18px}
+.talk b{display:block;font-size:14px;margin-bottom:4px}
+.small{font-size:14px}.center{text-align:center}
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.hearts i{position:absolute;bottom:-40px;font-style:normal;font-size:28px;animation:up 1.8s ease-out forwards;color:var(--pink)}
+@keyframes up{to{transform:translateY(-110vh) rotate(40deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card,.verdict{transition:none}.hearts{display:none}}
+</style>
+</head>
+<body>
+<main id="app"><p>Loading today's questions...</p></main>
+<div class="hearts" id="hearts"></div>
+<script>
+{
+const G=[ // guess: {X} answers about themself, partner guesses
+['What would {X} order at 2am?',['Fries','Something sweet','Instant noodles','A full meal, no shame']],
+['{X} wins $10,000 tomorrow. First move?',['Book a trip','Save it, sensibly','Shopping spree','Treat us to something big']],
+['What is {X} secretly best at?',['Arguing and winning','Remembering tiny details','Parallel parking','Napping anywhere']],
+['{X}\'s ideal Sunday starts with...',['Sleeping till noon','A long breakfast out','Gym first','Phone in bed for an hour']],
+['Which would {X} rather give up for a year?',['Coffee','Music','Takeaway','Social media']],
+['{X} is in a horror movie. How do they go?',['First to die','Survives somehow','Is secretly the killer','Leaves before it starts']],
+['What annoys {X} most?',['Slow walkers','Loud chewing','Being late','Unanswered texts']],
+['{X}\'s go-to karaoke energy?',['Power ballad','Rap verse, word perfect','Duet, drags someone up','Refuses, films everyone']],
+['If {X} were a drink they\'d be...',['Iced latte','Bubble tea','Red wine','Energy drink']],
+['What does {X} pack too much of?',['Shoes','Snacks','Chargers','Outfits they never wear']],
+['{X}\'s comfort show is...',['A sitcom on repeat','Reality TV','Anime','Cooking shows']],
+['Best gift for {X}?',['Something handmade','Food, always food','A surprise day out','Exactly what they hinted']],
+['{X} can only eat one cuisine forever:',['Italian','Japanese','Indian','Mexican']],
+['How does {X} handle being hangry?',['Goes quiet','Gets dramatic','Gets mean, briefly','Eats anything in reach']],
+['{X}\'s biggest green flag in a person?',['Funny','Kind to waiters','Ambitious','Good listener']],
+['Superpower {X} would actually pick:',['Teleport','Read minds','Pause time','Fly']],
+['{X}\'s phone battery is usually at...',['Under 10%','Always 80%+','Dead, honestly','Whatever, it\'s charging']],
+['What would {X} do on a free day alone?',['Shop','Gaming or bingeing','Long walk','Sleep, mostly']],
+['What scares {X} most?',['Spiders','Deep water','Heights','Public speaking']],
+['{X}\'s texting style is...',['Essays','One word','Voice notes','Memes instead of words']],
+['What would {X}\'s autobiography be called?',['"Five More Minutes"','"I Was Right"','"Snacks and Chaos"','"Main Character"']],
+['{X}\'s dream holiday:',['Beach, no plans','City, every museum','Snow and mountains','Road trip, no map']]
+];
+const M=[ // match: both pick, hope to agree
+['Better date night?',['Fancy dinner out','Sofa, takeaway, a film']],
+['Dog or cat (for us)?',['Dog','Cat']],
+['Best season?',['Summer','Winter']],
+['Our perfect holiday:',['Beach and do nothing','Packed itinerary']],
+['Breakfast in bed or breakfast out?',['In bed, obviously','Out, I want pancakes']],
+['Pineapple on pizza?',['Yes, fight me','Absolutely not']],
+['Where should we live one day?',['Big city','Quiet town']],
+['First dance song vibe:',['Slow and soppy','Something we can jump to']],
+['Bigger crime:',['Spoilers','Leaving one bite in the box']],
+['Our couple name should be...',['Cute mashup of names','Something ridiculous']],
+['Better first date idea:',['Mini golf','Cocktails somewhere dim']],
+['What do we fight about most?',['Food choices','Being late']],
+['Best way to make up after a fight:',['Talk it out now','Space, then a hug']],
+['Ideal rainy day together:',['Stay in bed','Go out anyway']],
+['Matching outfits in public?',['Cute, yes','Never ever']],
+['The thermostat should be...',['Warmer','Colder']]
+];
+const L=['Who is more likely to cry at a dog food ad?','Who is more likely to start the argument?','Who is more likely to forget an anniversary?','Who is more likely to survive a zombie apocalypse?','Who is more likely to eat the last snack and deny it?','Who is more likely to become famous?','Who is more likely to get us lost?','Who is more likely to adopt five pets?','Who is more likely to fall asleep mid-film?','Who is more likely to say "I told you so"?','Who is more likely to plan the surprise?','Who is more likely to get scammed online?','Who is more likely to fall in love with a fictional character?','Who is more likely to text "we need to talk" as a joke?','Who is more likely to spend too much on takeaway?','Who is more likely to win an argument they started wrong?','Who takes longer to get ready?','Who is more likely to sing in the shower?','Who should cook more?','Who said "I like you" first?','Who would survive longer in the wild?','Who is the better driver?','Who is more likely to say sorry first?','Who is more likely to befriend a stranger\'s dog?'];
+const T=['What\'s one tiny thing I do that you secretly love?','When did you first know you liked me?','What should we do this weekend that we\'ve never done?','What\'s a memory of us you replay sometimes?','What\'s one thing you want us to be better at?','If we had a whole free day tomorrow, what would it look like?','What song reminds you of us?','What\'s your favourite photo of us, and why?','What\'s something you\'ve never told me about your childhood?','Rate our last date out of 10. Be honest.','What\'s one thing I could do this week to make your day?','What were you nervous about when we first met?'];
+const VERD=[[0,'Who are you people?','Strangers on a bus. Rematch tomorrow.'],[40,'Getting warmer','Somewhere, a single brain cell is trying.'],[60,'Pretty in sync','You finish some of each other\'s sentences.'],[80,'Basically telepathic','Honestly a bit creepy. In a cute way.'],[100,'One brain cell, shared','Perfect day. Screenshot this.']];
+const K='samepage.v1',EPOCH=new Date(2026,11,1);
+let S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
+S.days=S.days||{};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dayNo=d=>Math.round((d-EPOCH)/864e5)+1;
+function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function pickN(arr,n,r){const a=arr.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
+function deck(n,bonus){
+  const r=rng(bonus?Date.now():n*7919+13),g=pickN(G,2,r),m=pickN(M,2,r),l=pickN(L,1,r);
+  return{rounds:[{t:'g',i:g[0],s:0},{t:'m',i:m[0]},{t:'l',i:l[0]},{t:'g',i:g[1],s:1},{t:'m',i:m[1]}],talk:Math.floor(r()*T.length)};
+}
+const app=document.getElementById('app');
+let P=null; // play state
+const N=i=>esc(S.names[i]);
+function streak(){let s=0,d=today();if(!S.days[key(d)])d.setDate(d.getDate()-1);while(S.days[key(d)]){s++;d.setDate(d.getDate()-1)}return s}
+function hearts(n){const h=document.getElementById('hearts');for(let i=0;i<n;i++){const e=document.createElement('i');e.textContent='♥';e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*.5+'s';e.style.fontSize=18+Math.random()*26+'px';h.appendChild(e);setTimeout(()=>e.remove(),2600)}}
+const ART=`<svg viewBox="0 0 400 260" role="img" aria-label="Two answer cards held up side by side, both reading the same answer"><g transform="rotate(-8 120 140)"><rect x="40" y="40" width="160" height="200" rx="18" fill="#000" opacity=".18" transform="translate(6 10)"/><rect x="40" y="40" width="160" height="200" rx="18" fill="#fffaf7"/><rect x="40" y="40" width="160" height="40" rx="18" fill="#ff7a93"/><rect x="40" y="62" width="160" height="18" fill="#ff7a93"/><text x="120" y="160" text-anchor="middle" font-family="DM Serif Display,serif" font-size="40" fill="#3b0716">Tacos</text><rect x="70" y="190" width="100" height="8" rx="4" fill="#f1cdd3"/></g><g transform="rotate(8 280 140)"><rect x="200" y="40" width="160" height="200" rx="18" fill="#000" opacity=".18" transform="translate(6 10)"/><rect x="200" y="40" width="160" height="200" rx="18" fill="#fffaf7"/><rect x="200" y="40" width="160" height="40" rx="18" fill="#b3123c"/><rect x="200" y="62" width="160" height="18" fill="#b3123c"/><text x="280" y="160" text-anchor="middle" font-family="DM Serif Display,serif" font-size="40" fill="#3b0716">Tacos</text><rect x="230" y="190" width="100" height="8" rx="4" fill="#f1cdd3"/></g><circle cx="200" cy="40" r="30" fill="#ffd23f"/><path d="M200 55c-14-10-20-17-20-24a9 9 0 0 1 20-3 9 9 0 0 1 20 3c0 7-6 14-20 24z" fill="#b3123c"/></svg>`;
+function setup(){
+  app.innerHTML=`<div class="top"><span class="brand">Same Page</span></div>
+  <div class="stage">${ART}</div>
+  <h1>How well do you two really know each other?</h1>
+  <p class="sub">Five new questions every day. Pass one phone back and forth. Guess each other, match each other, keep your streak alive.</p>
+  <form id="f" class="stack"><div class="row"><div><label for="a">Player one</label><input id="a" maxlength="14" required value="${esc(S.names?.[0]||'')}" autocomplete="off"></div><div><label for="b">Player two</label><input id="b" maxlength="14" required value="${esc(S.names?.[1]||'')}" autocomplete="off"></div></div><button class="btn">Let's go</button></form>`;
+  document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();S.names=[v('a')||'Player 1',v('b')||'Player 2'];save();home()};
+}
+function home(){
+  const d=today(),k=key(d),n=dayNo(d),done=S.days[k],st=streak();
+  let cal='';const c0=new Date(d);c0.setDate(c0.getDate()-27);
+  for(let i=0;i<28;i++){const x=new Date(c0);x.setDate(c0.getDate()+i);const r=S.days[key(x)];cal+=`<div class="day${r?' p':''}${i==27?' t':''}" title="${key(x)}">${r?r.score+'%':x.getDate()}</div>`}
+  const tm=new Date(d);tm.setDate(d.getDate()+1);const hrs=Math.max(1,Math.ceil((tm-new Date())/36e5));
+  app.innerHTML=`<div class="top"><span class="brand">Same Page</span><span class="chip">${st} day streak</span></div>
+  ${done?`<p class="sub center">Day ${n} done. Your sync score:</p><div class="score">${done.score}<small>%</small></div><p class="center"><b>${esc(verdict(done.score)[1])}</b><br><span class="sub">New questions in about ${hrs} hour${hrs>1?'s':''}.</span></p>
+  <div class="talk"><b>Tonight, ask each other</b>${esc(T[done.talk])}</div>
+  <div class="row"><button class="btn sun" id="share">Copy our result</button><button class="btn alt" id="bonus">Bonus round</button></div>`
+  :`<div class="stage">${ART}</div><h1>Day ${n}: ${N(0)} &amp; ${N(1)}</h1><p class="sub">Five questions, about three minutes. Sit together, one phone. No peeking when it's not your turn.</p><button class="btn" id="go">Play today's five</button>`}
+  <h2 style="font-size:24px">Last four weeks</h2><div class="cal">${cal}</div>
+  <p class="small sub center"><a href="#" id="ed" style="color:inherit">Change names</a> · Your scores stay on this phone.</p>`;
+  const $=id=>document.getElementById(id);
+  if($('go'))$('go').onclick=()=>start(false);
+  if($('bonus'))$('bonus').onclick=()=>start(true);
+  if($('share'))$('share').onclick=e=>{const t=`Same Page #${n} · ${done.score}% in sync\n${done.marks.map(m=>m?'❤️':'🤍').join('')}\nStreak: ${st} days`;navigator.clipboard?.writeText(t).then(()=>e.target.textContent='Copied!',()=>e.target.textContent='Copy failed')};
+  $('ed').onclick=e=>{e.preventDefault();setup()};
+}
+function verdict(s){let v=VERD[0];for(const x of VERD)if(s>=x[0])v=x;return v.slice(1)}
+function start(bonus){const D=deck(dayNo(today()),bonus);P={bonus,...D,r:0,step:0,picks:[],marks:[]};turn()}
+function rd(){const R=P.rounds[P.r];return R}
+function first(){return P.r%2} // alternate who answers first each round
+function text(R){
+  if(R.t=='g'){const[q,o]=G[R.i];return{kind:'Guess me',q:q.replace('{X}',S.names[R.s]),o}}
+  if(R.t=='m'){const[q,o]=M[R.i];return{kind:'Same answer?',q,o}}
+  return{kind:'Point at someone',q:L[R.i],o:[S.names[0],S.names[1]]}
+}
+function order(R){return R.t=='g'?[R.s,1-R.s]:[first(),1-first()]}
+function pips(){return `<div class="pips">${P.rounds.map((_,i)=>`<span class="pip ${i<P.r?(P.marks[i]?'hit':'miss'):i==P.r?'now':''}"></span>`).join('')}</div>`}
+function turn(){
+  const R=rd(),who=order(R)[P.step];
+  app.innerHTML=`${pips()}<div class="cover" id="cv" role="button" tabindex="0"><span class="eye">Round ${P.r+1} of 5 · hand the phone to</span><span class="big">${N(who)}</span><span class="eye">${P.step?'Your partner has locked in. Your turn.':'Make sure only you can see the screen.'}</span><button class="btn sun">I'm ready</button></div>`;
+  const go=()=>ask(who);document.getElementById('cv').onclick=go;
+}
+function ask(who){
+  const R=rd(),x=text(R),self=R.t=='g'&&who==R.s,guess=R.t=='g'&&who!=R.s;
+  const lead=R.t=='g'?(self?'Pick your real answer.':`Guess what ${N(R.s)} picked.`):R.t=='m'?'Pick yours. Win if you match.':'Point at someone. Win if you agree.';
+  const opts=R.t=='l'?`<div class="who">${x.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`:`<div class="opts">${x.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+  app.innerHTML=`${pips()}<div class="q"><div class="kind">${x.kind} · ${N(who)}</div><h2>${esc(x.q)}</h2><p class="small" style="margin-top:8px;color:#8a3a4c">${lead}</p>${opts}</div><button class="btn" id="lock" disabled>Lock it in</button>`;
+  let sel=-1;app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;app.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===b));lock.disabled=false});
+  const lock=document.getElementById('lock');
+  lock.onclick=()=>{P.picks[P.step]=sel;if(P.step==0){P.step=1;turn()}else reveal()};
+}
+function reveal(){
+  const R=rd(),x=text(R),[w0,w1]=order(R),[p0,p1]=P.picks,hit=p0===p1;P.marks[P.r]=hit;
+  const tag=i=>R.t=='g'?(i==R.s?'their answer':'their guess'):'picked';
+  const lines=hit?{g:['Nailed it','You know them.'],m:['Match!','Same brain.'],l:['Agreed','No arguments here.']}:{g:['Nope','Noted for future reference.'],m:['Split','Discuss. Politely.'],l:['Disputed','Somebody is in denial.']};
+  const [v,s]=lines[R.t];
+  app.innerHTML=`${pips()}<div class="q" style="padding:16px 18px"><div class="kind">${x.kind}</div><p style="font-weight:500">${esc(x.q)}</p></div>
+  <div class="pair" id="pr">${[[w0,p0],[w1,p1]].map(([w,p])=>`<div class="card"><div class="face front"><span class="nm">${N(w)}</span><span class="ans">${esc(x.o[p])}</span><span class="tag">${tag(w)}</span></div><div class="face back">?</div></div>`).join('')}</div>
+  <div class="verdict"><div class="v">${v}</div><p class="sub">${s}</p></div>
+  <button class="btn" id="nx">${P.r<4?'Next round':'See our score'}</button>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('pr').classList.add('flip')));
+  if(hit)setTimeout(()=>hearts(14),900);
+  document.getElementById('nx').onclick=()=>{P.r++;P.step=0;P.picks=[];P.r<5?turn():finish()};
+}
+function finish(){
+  const sc=Math.round(P.marks.filter(Boolean).length/5*100),[v,s]=verdict(sc);
+  if(!P.bonus&&!S.days[key(today())]){S.days[key(today())]={score:sc,marks:P.marks,talk:P.talk};save()}
+  app.innerHTML=`<div class="top"><span class="brand">Same Page</span><span class="chip">${streak()} day streak</span></div>
+  <p class="sub center">${P.bonus?'Bonus round (does not count)':'Today\'s sync score'}</p><div class="score">${sc}<small>%</small></div>
+  <h2 class="center">${esc(v)}</h2><p class="center sub">${esc(s)}</p>
+  <div class="talk"><b>Before bed, ask each other</b>${esc(T[P.talk])}</div><button class="btn" id="hm">Done</button>`;
+  if(sc>=80)hearts(30);
+  document.getElementById('hm').onclick=home;
+}
+S.names?home():setup();
+}
+</script>
+</body>
+</html>
