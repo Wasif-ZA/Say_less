@@ -117,7 +117,8 @@ export function applyAction(snap: Snap, from: string, action: AnyAction, tick?: 
   }
 
   if (from !== snap.host) return snap;
-  const ready = action.type === "PLAY_AGAIN" ? withRoster(snap) : snap;
+  // Starting again picks up anyone who joined or left since the last game
+  const ready = START_ACTIONS.includes(action.type) ? withRoster(snap) : snap;
   if (START_ACTIONS.includes(action.type) && ready.state!.players.length < min) return snap;
   return commit(snap, run(ready, action));
 }

@@ -151,4 +151,14 @@ for (const n of ["Hana", "Bo"]) drop = applyAction(drop, n, { type: "PICK", play
 assert.equal(activeSeat(drop, "Hana"), null);
 drop = setMembers(drop, drop.members.map((m) => (m.name === "Cy" ? { ...m, here: false, local: true } : m)));
 assert.equal(activeSeat(drop, "Hana")?.name, "Cy");
-console.log("ok ties and dropped phones");
+// Someone who joins mid-game is dealt in when the host plays again
+for (const game of ["odd", "guess", "seat", "potato", "tune", "head", "mafia"] as GameId[]) {
+  let late = openGame(room(4), game);
+  late = applyAction(late, "Hana", START[game](late.state)[0]);
+  late = { ...late, state: { ...late.state!, phase: "summary" } };
+  late = setMembers(late, [...late.members, { name: "Late", here: true, local: false }]);
+  assert.equal(late.state!.players.length, 4, "the finished game keeps its scores");
+  late = applyAction(late, "Hana", game === "mafia" ? { type: "PLAY_AGAIN" } : START[game](late.state)[0]);
+  assert.equal(late.state!.players.at(-1)!.name, "Late", `${game} deals in the late joiner`);
+}
+console.log("ok ties, dropped phones and late joiners");
