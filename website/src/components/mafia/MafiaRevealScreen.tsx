@@ -3,6 +3,7 @@
 import { Art } from "@/components/Art";
 import { useRef, useState, useCallback } from "react";
 import { useMafia } from "@/hooks/useMafia";
+import { useTurn } from "@/hooks/useRoom";
 import { ROLE_META } from "./roleMeta";
 
 type RevealPhase = "hidden" | "revealing" | "revealed" | "hiding";
@@ -18,7 +19,7 @@ export function MafiaRevealScreen() {
   const lockedRef = useRef(false);
 
   const allRevealed = state.currentRevealIndex >= state.players.length;
-  const player = state.players[state.currentRevealIndex];
+  const { player, solo } = useTurn(state.players, state.currentRevealIndex);
 
   const coverColor = COVER_COLORS[state.currentRevealIndex % COVER_COLORS.length];
 
@@ -74,7 +75,9 @@ export function MafiaRevealScreen() {
             Night Falls
           </h2>
           <p className="font-body text-white/75 text-base max-w-[280px]">
-            Everyone close your eyes. The phone will guide each player through the night, pass it around in order.
+            {solo
+              ? "Your phone tells you what to do. Keep your screen to yourself."
+              : "Everyone close your eyes. The phone will guide each player through the night, pass it around in order."}
           </p>
         </div>
         <button
@@ -159,7 +162,7 @@ export function MafiaRevealScreen() {
           <h1 className="font-poster text-[44px] font-normal uppercase tracking-wide drop-shadow-lg px-6 text-center">
             {player.name}
           </h1>
-          <p className="font-body text-white/75 text-sm text-center mt-1">
+          <p className={`font-body text-white/75 text-sm text-center mt-1 ${solo ? "invisible" : ""}`}>
             Player {state.currentRevealIndex + 1} of {state.players.length}
           </p>
         </div>

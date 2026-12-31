@@ -3,10 +3,15 @@
 import { useState } from "react";
 import { line, useLoadSeed } from "@/lib/lines";
 import { Art } from "@/components/Art";
+import { LobbyCard } from "@/components/online/LobbyCard";
+import { useRoom } from "@/hooks/useRoom";
+import { GAMES as RULES, type GameId } from "@/lib/online/rules";
 import { ScreenWrapper } from "./ScreenWrapper";
 
 interface GameHubProps {
-  onSelectGame: (game: "imposter" | "mafia" | "tune" | "potato" | "head" | "odd" | "guess" | "seat" | "sneak") => void;
+  onSelectGame: (game: GameId) => void;
+  onPlayOnline: () => void;
+  notice: string;
 }
 
 const GAMES = [
@@ -27,10 +32,12 @@ const STICKERS = [
   { e: "sticker-vote", r: "-rotate-2", p: "left-24 top-3" },
 ];
 
-export function GameHub({ onSelectGame }: GameHubProps) {
+export function GameHub({ onSelectGame, onPlayOnline, notice }: GameHubProps) {
+  const room = useRoom();
   const seed = useLoadSeed();
   const [duo, setDuo] = useState(false);
-  const games = duo ? GAMES.filter((g) => g.players === "2+ players") : GAMES;
+  const games = duo && !room ? GAMES.filter((g) => g.players === "2+ players") : GAMES;
+  const short = (id: GameId) => room !== null && room.snap.members.length < RULES[id].min;
   return (
     <ScreenWrapper bgClassName="bg-hub">
       <div className="flex flex-col flex-1 justify-between gap-8 py-4 w-full">
@@ -46,8 +53,17 @@ export function GameHub({ onSelectGame }: GameHubProps) {
           <p className="text-[17px] font-semibold mt-4 text-ink-2">{line("hubTagline", seed)}</p>
         </div>
 
-        <div className="flex flex-col gap-4">
-          <div className="flex gap-2" role="group" aria-label="How many players">
+        {room ? (
+          <LobbyCard />
+        ) : (
+          <div className="flex flex-col gap-3">
+            {notice && <p role="status" className="rounded-2xl border-[2.5px] border-ink bg-accent-orange px-4 py-3 font-bold">{notice}</p>}
+            <button onClick={onPlayOnline} className="btn-big btn-white text-xl">Play on your own phones</button>
+          </div>
+        )}
+
+        {room?.role !== "guest" && <div className="flex flex-col gap-4">
+          {!room && <div className="flex gap-2" role="group" aria-label="How many players">
             {[false, true].map((d) => (
               <button
                 key={String(d)}
@@ -58,12 +74,13 @@ export function GameHub({ onSelectGame }: GameHubProps) {
                 {d ? "Just the two of us" : "All games"}
               </button>
             ))}
-          </div>
+          </div>}
           {games.map((g, i) => (
             <button
               key={g.id}
+              disabled={short(g.id)}
               onClick={() => onSelectGame(g.id)}
-              className={`animate-fadeInUp stagger-${i + 1} relative w-full rounded-[20px] border-[2.5px] border-ink p-5 pr-24 text-left shadow-[4px_4px_0_#0b0d12] transition-transform duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_#0b0d12] ${g.card}`}
+              className={`animate-fadeInUp stagger-${i + 1} relative w-full rounded-[20px] border-[2.5px] border-ink p-5 pr-24 text-left shadow-[4px_4px_0_#0b0d12] transition-transform duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_#0b0d12] disabled:opacity-45 ${g.card}`}
             >
               <span className="badge">{g.players}</span>
               <h2 className="font-poster text-[44px] leading-none uppercase mt-3">{g.title}</h2>
@@ -71,7 +88,7 @@ export function GameHub({ onSelectGame }: GameHubProps) {
               <span className="absolute right-3 top-1/2 -translate-y-1/2" aria-hidden><Art name={g.emoji} className="w-20 h-20" /></span>
             </button>
           ))}
-        </div>
+        </div>}
       </div>
     </ScreenWrapper>
   );

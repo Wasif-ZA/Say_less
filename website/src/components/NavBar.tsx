@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { useRoom } from "@/hooks/useRoom";
 
 export interface NavTarget {
   label: string;
@@ -38,8 +40,9 @@ function NavButton({ target, icon, side }: { target: NavTarget; icon: string; si
 }
 
 export function NavBar({ back, home }: { back?: NavTarget; home?: NavTarget }) {
-  if (!back && !home) return null;
-  return (
+  const room = useRoom();
+  if ((!back && !home) || room?.role === "guest") return null;
+  const bar = (
     <nav
       className="fixed top-0 left-0 right-0 z-40 pointer-events-none"
       style={{ paddingTop: "max(10px, env(safe-area-inset-top))" }}
@@ -50,4 +53,6 @@ export function NavBar({ back, home }: { back?: NavTarget; home?: NavTarget }) {
       </div>
     </nav>
   );
+  // Outside the game tree, so the host can always leave a screen they are only watching
+  return room ? createPortal(bar, document.body) : bar;
 }

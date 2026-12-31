@@ -26,7 +26,7 @@ export function CategorySelectScreen() {
   return (
     <ScreenWrapper bgClassName="bg-imposter">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6 pt-2">
+      <div className="flex items-center justify-between mb-6 pt-12">
         <div className="w-11 h-11" />
         <h1 className="font-display text-3xl font-bold tracking-wide drop-shadow-md">Categories</h1>
         <div className="w-10" />

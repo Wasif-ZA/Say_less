@@ -3,18 +3,20 @@
 import { useState } from "react";
 import { PassCover } from "@/components/PassCover";
 import { useSeat } from "@/hooks/useSeat";
+import { useTurn } from "@/hooks/useRoom";
 import { PROMPTS } from "@/lib/seat/engine";
+import type { SeatPlayer } from "@/lib/seat/types";
 import { ScreenWrapper } from "../ScreenWrapper";
 
 export function SeatVoteScreen() {
   const { state } = useSeat();
-  return <VoteTurn key={`${state.round}-${state.voteTurn}`} />;
+  const { player, solo } = useTurn(state.players, state.voteTurn);
+  return <VoteTurn key={`${state.round}-${player.id}`} voter={player} solo={solo} />;
 }
 
-function VoteTurn() {
+function VoteTurn({ voter, solo }: { voter: SeatPlayer; solo: boolean }) {
   const { state, dispatch } = useSeat();
-  const [shown, setShown] = useState(false);
-  const voter = state.players[state.voteTurn];
+  const [shown, setShown] = useState(solo);
   const isLast = state.round + 1 >= state.rounds;
 
   if (!shown) {

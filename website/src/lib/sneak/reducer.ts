@@ -60,11 +60,11 @@ export function sneakReducer(state: SneakState, action: SneakAction): SneakState
         1
       );
 
-    case "NEXT_DEAL":
-      return { ...state, dealTurn: state.dealTurn + 1 };
-
-    case "START_LIVE":
-      return { ...state, phase: "live" };
+    // The last player to read their mission starts the clock
+    case "NEXT_DEAL": {
+      const dealTurn = state.dealTurn + 1;
+      return { ...state, dealTurn, phase: dealTurn >= state.players.length ? "live" : state.phase };
+    }
 
     case "SET_RESULT": {
       const results = { ...state.results };

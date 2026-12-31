@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRoom } from "@/hooks/useRoom";
 import { loadFromStorage, saveToStorage } from "@/lib/storage";
 
 const KEY = "say_less_crews";
@@ -12,6 +13,9 @@ function isDefaultName(name: string) {
 
 export function SavedCrews({ names, onLoad }: { names: string[]; onLoad: (names: string[]) => void }) {
   const [crews, setCrews] = useState<string[][]>(() => loadFromStorage<string[][]>(KEY, []));
+
+  const online = useRoom() !== null;
+  if (online) return null;
 
   const realNames = names.filter((n) => !isDefaultName(n));
   const current = names.join("|").toLowerCase();

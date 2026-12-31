@@ -2,6 +2,7 @@
 
 import { line, useMountSeed } from "@/lib/lines";
 import { Art } from "@/components/Art";
+import { VoteLog } from "@/components/online/VoteLog";
 import { useGame } from "@/hooks/useGame";
 
 export function SummaryScreen() {
@@ -77,6 +78,8 @@ export function SummaryScreen() {
             <span className="font-display text-3xl font-bold">{state.secretWord}</span>
           </div>
         </div>
+
+        <VoteLog />
 
         {/* Scoreboard */}
         <div className="animate-fadeInUp stagger-1">

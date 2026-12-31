@@ -40,6 +40,7 @@ export type TuneAction =
   | { type: "SET_LAPS"; laps: number }
   | { type: "START_GAME"; deal: RoundDeal }
   | { type: "SET_CLUE"; clue: string }
+  | { type: "MOVE_NEEDLE"; value: number }
   | { type: "LOCK_GUESS"; value: number }
   | { type: "NEXT_ROUND"; deal: RoundDeal }
   | { type: "FULL_RESET" };

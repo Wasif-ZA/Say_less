@@ -30,6 +30,7 @@ export interface GameState {
   players: Player[];
   categoryId: string | null;
   secretWord: string;
+  firstPlayerId: string;
   imposterCount: 1 | 2;
   timerSeconds: number;
   hintsEnabled: boolean;

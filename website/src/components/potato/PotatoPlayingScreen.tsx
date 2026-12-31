@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePotato } from "@/hooks/usePotato";
+import { useRoom } from "@/hooks/useRoom";
+import { mySeat } from "@/lib/online/room";
 import { PROMPTS } from "@/lib/potato/engine";
 import { beep } from "@/lib/sound";
 
@@ -11,15 +13,13 @@ export function PotatoPlayingScreen() {
   const { state, dispatch } = usePotato();
   const [hurry, setHurry] = useState(false);
   const lastPass = useRef(0);
+  const room = useRoom();
+  const holding = !room || mySeat(room) !== null;
   const holder = state.players[state.holderIndex];
   const next = state.players[(state.holderIndex + 1) % state.players.length];
 
   useEffect(() => {
-    const boom = setTimeout(() => {
-      beep(110, 600, 0.3);
-      navigator.vibrate?.(600);
-      dispatch({ type: "EXPLODE" });
-    }, state.fuseMs);
+    const boom = setTimeout(() => dispatch({ type: "EXPLODE" }), state.fuseMs);
     const fast = setTimeout(() => setHurry(true), state.fuseMs * 0.7);
     return () => { clearTimeout(boom); clearTimeout(fast); };
   }, [state.fuseMs, dispatch]);
@@ -47,7 +47,7 @@ export function PotatoPlayingScreen() {
       </div>
 
       <button
-        onClick={() => { beep(110, 600, 0.3); navigator.vibrate?.(600); dispatch({ type: "EXPLODE" }); }}
+        onClick={() => dispatch({ type: "EXPLODE" })}
         className="mx-auto mt-4 h-11 px-4 rounded-full border-[2.5px] border-ink bg-ink text-paper font-bold text-[15px] active:translate-y-0.5"
       >
         💥 Repeat or froze? Blow it up
@@ -65,10 +65,11 @@ export function PotatoPlayingScreen() {
 
       <button
         onClick={pass}
-        className="mx-5 mb-8 h-40 rounded-[32px] border-[3px] border-ink bg-paper text-ink shadow-[5px_5px_0_#0b0d12] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_#0b0d12] transition-transform max-w-lg sm:mx-auto sm:w-full"
+        disabled={!holding}
+        className="disabled:opacity-40 mx-5 mb-8 h-40 rounded-[32px] border-[3px] border-ink bg-paper text-ink shadow-[5px_5px_0_#0b0d12] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_#0b0d12] transition-transform max-w-lg sm:mx-auto sm:w-full"
       >
-        <span className="block font-poster text-[48px] uppercase leading-none">Said it! Pass</span>
-        <span className="block font-semibold mt-2">to {next.name} →</span>
+        <span className="block font-poster text-[48px] uppercase leading-none">{holding ? "Said it! Pass" : "Not you, yet"}</span>
+        <span className="block font-semibold mt-2">{holding ? "" : "Then it goes "}to {next.name} →</span>
       </button>
     </div>
   );

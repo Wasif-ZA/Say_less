@@ -1,21 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useSneak } from "@/hooks/useSneak";
+import { useShared } from "@/hooks/useRoom";
 import { beep } from "@/lib/sound";
 
 export function SneakLiveScreen() {
   const { state, dispatch } = useSneak();
   const total = state.minutes * 60;
-  const [timeLeft, setTimeLeft] = useState(total);
-  const [isPaused, setIsPaused] = useState(false);
+  const [timeLeft, setTimeLeft] = useShared("left", total);
+  const [isPaused, setIsPaused] = useShared("paused", false);
   const done = timeLeft <= 0;
 
   useEffect(() => {
     if (isPaused || done) return;
     const id = setInterval(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000);
     return () => clearInterval(id);
-  }, [isPaused, done]);
+  }, [isPaused, done, setTimeLeft]);
 
   useEffect(() => {
     if (!done) return;

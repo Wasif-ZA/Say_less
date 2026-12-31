@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useReducer } from "react";
+import { createContext } from "react";
+import { useGameReducer } from "@/hooks/useRoom";
 import type { SneakState, SneakAction } from "@/lib/sneak/types";
 import { sneakReducer, initialSneakState } from "@/lib/sneak/reducer";
 
@@ -12,7 +13,7 @@ interface SneakContextValue {
 export const SneakContext = createContext<SneakContextValue | null>(null);
 
 export function SneakProvider({ children }: { children: React.ReactNode }) {
-  const [state, dispatch] = useReducer(sneakReducer, initialSneakState);
+  const [state, dispatch] = useGameReducer("sneak", sneakReducer, initialSneakState);
 
   return (
     <SneakContext.Provider value={{ state, dispatch }}>

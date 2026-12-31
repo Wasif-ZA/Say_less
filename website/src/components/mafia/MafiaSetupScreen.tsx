@@ -3,6 +3,8 @@
 import { SavedCrews } from "@/components/SavedCrews";
 import { useEffect, useRef, useState } from "react";
 import { useMafia } from "@/hooks/useMafia";
+import { useRoom } from "@/hooks/useRoom";
+import { RoomPlayers } from "@/components/online/RoomPlayers";
 import { MIN_MAFIA_PLAYERS, maxMafiaFor, recommendedMafiaFor } from "@/lib/mafia/engine";
 import { loadFromStorage, saveToStorage } from "@/lib/storage";
 import { ScreenWrapper } from "../ScreenWrapper";
@@ -35,6 +37,7 @@ function Toggle({ enabled, onChange }: { enabled: boolean; onChange: (v: boolean
 export function MafiaSetupScreen() {
   const { state, dispatch } = useMafia();
   const initialized = useRef(false);
+  const online = useRoom() !== null;
   const [editingId, setEditingId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -91,7 +94,7 @@ export function MafiaSetupScreen() {
   return (
     <ScreenWrapper bgClassName="bg-ink">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6 pt-2">
+      <div className="flex items-center justify-between mb-6 pt-12">
         <div className="w-11 h-11" />
         <h1 className="font-display text-3xl font-bold tracking-wide drop-shadow-md">Mafia Setup</h1>
         <div className="w-10" />
@@ -102,6 +105,7 @@ export function MafiaSetupScreen() {
         <SavedCrews names={state.players.map((p) => p.name)} onLoad={(names) => dispatch({ type: "SET_PLAYERS", names })} />
 
         {/* Players */}
+        {online ? <RoomPlayers /> : (
         <div className="card-surface rounded-[24px] p-5 border border-white/10">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -156,6 +160,7 @@ export function MafiaSetupScreen() {
             + Add Player
           </button>
         </div>
+        )}
 
         {/* Mafia count */}
         <div className="card-surface rounded-[24px] p-6 border border-white/10">

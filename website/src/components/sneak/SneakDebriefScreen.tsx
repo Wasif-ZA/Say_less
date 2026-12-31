@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useSneak } from "@/hooks/useSneak";
+import { useRoom } from "@/hooks/useRoom";
 import { MISSIONS } from "@/lib/sneak/engine";
 import type { SneakResult } from "@/lib/sneak/types";
 import { ScreenWrapper } from "../ScreenWrapper";
@@ -11,6 +12,8 @@ const CHOICE = "flex-1 min-h-11 px-2 rounded-full border-[2.5px] border-ink font
 export function SneakDebriefScreen() {
   const { state, dispatch } = useSneak();
   const [bustOpen, setBustOpen] = useState<string[]>([]);
+  const room = useRoom();
+  const guest = room?.role === "guest";
   const allSet = state.players.every((p) => state.results[p.id]);
 
   const set = (playerId: string, result: SneakResult | null) => dispatch({ type: "SET_RESULT", playerId, result });
@@ -72,10 +75,10 @@ export function SneakDebriefScreen() {
       <div className="fixed bottom-0 left-0 right-0 p-5 pointer-events-none flex justify-center">
         <button
           onClick={() => dispatch({ type: "FINISH_DEBRIEF" })}
-          disabled={!allSet}
-          className={`btn-big btn-white text-2xl max-w-lg pointer-events-auto ${allSet ? "" : "opacity-30 pointer-events-none"}`}
+          disabled={!allSet || guest}
+          className={`btn-big btn-white text-2xl max-w-lg pointer-events-auto ${allSet && !guest ? "" : "opacity-30 pointer-events-none"}`}
         >
-          SEE RESULTS
+          {guest ? `${room.snap.host.toUpperCase()} TAPS NEXT` : "SEE RESULTS"}
         </button>
       </div>
     </ScreenWrapper>

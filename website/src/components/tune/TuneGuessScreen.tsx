@@ -1,14 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTune } from "@/hooks/useTune";
 import { SPECTRUMS, gameRounds } from "@/lib/tune/engine";
 import { ScreenWrapper } from "../ScreenWrapper";
 import { Dial } from "./Dial";
 
+const SEND_MS = 80;
+const SETTLE_MS = 700;
+
 export function TuneGuessScreen() {
   const { state, dispatch } = useTune();
-  const [value, setValue] = useState(50);
+  const [drag, setDrag] = useState<number | null>(null);
+  const lastSent = useRef(0);
+  const value = drag ?? state.guess;
+
+  // Show my own finger straight away, tell the room a few times a second
+  useEffect(() => {
+    if (drag === null) return;
+    const send = setTimeout(() => {
+      lastSent.current = Date.now();
+      dispatch({ type: "MOVE_NEEDLE", value: drag });
+    }, Math.max(0, SEND_MS - (Date.now() - lastSent.current)));
+    const settle = setTimeout(() => setDrag(null), SETTLE_MS);
+    return () => { clearTimeout(send); clearTimeout(settle); };
+  }, [drag, dispatch]);
   const spectrum = SPECTRUMS[state.spectrumIndex];
   const isFinal = state.round + 1 >= gameRounds(state.players, state.laps, state.bonusRounds);
 
@@ -22,7 +38,7 @@ export function TuneGuessScreen() {
       </div>
 
       <div className="card-surface rounded-[24px] p-5 mt-6 animate-fadeInUp">
-        <Dial spectrum={spectrum} needles={[{ value }]} onChange={setValue} />
+        <Dial spectrum={spectrum} needles={[{ value }]} onChange={setDrag} />
       </div>
       <p className="text-ink-2 text-sm text-center mt-3">Drag the dial or the slider.</p>
 

@@ -138,6 +138,10 @@ body {
   }
 }
 
+/* On a phone that is only watching: you can scroll, but there is nothing to press */
+.watching .btn-big { visibility: hidden; }
+.watching :is(button, input, svg) { pointer-events: none; }
+
 /* ─── Utilities ─── */
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }

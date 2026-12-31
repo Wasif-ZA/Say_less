@@ -3,6 +3,7 @@
 import { Art } from "@/components/Art";
 import { useState } from "react";
 import { useMafia } from "@/hooks/useMafia";
+import { useTurn } from "@/hooks/useRoom";
 import { alivePlayers } from "@/lib/mafia/engine";
 import type { MafiaPlayer } from "@/lib/mafia/types";
 import { ROLE_META } from "./roleMeta";
@@ -54,17 +55,17 @@ function TargetGrid({
 
 export function MafiaNightScreen() {
   const { state, dispatch } = useMafia();
-  const [stage, setStage] = useState<Stage>("cover");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
   const alive = alivePlayers(state.players);
-  const player = alive[state.nightTurnIndex];
+  const { player, solo } = useTurn(alive, state.nightTurnIndex);
+  const start: Stage = solo ? "action" : "cover";
+  const [stage, setStage] = useState<Stage>(start);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   if (!player) return null;
 
   const meta = ROLE_META[player.role];
 
   function finishTurn() {
-    setStage("cover");
+    setStage(start);
     setSelectedId(null);
     dispatch({ type: "ADVANCE_NIGHT" });
   }
@@ -123,7 +124,7 @@ export function MafiaNightScreen() {
         </div>
         <div className="absolute bottom-0 left-0 right-0 p-5 flex justify-center">
           <button onClick={finishTurn} className="btn-big btn-white text-xl max-w-lg w-full">
-            DONE, PASS THE PHONE
+            {solo ? "DONE" : "DONE, PASS THE PHONE"}
           </button>
         </div>
       </div>
@@ -163,7 +164,7 @@ export function MafiaNightScreen() {
     <div className="fixed inset-0 bg-black text-white flex flex-col overflow-hidden">
       <div className="flex flex-col flex-1 px-5 py-6 max-w-lg mx-auto w-full">
         {/* Header */}
-        <div className="pt-2 pb-4 text-center animate-slideDown">
+        <div className="pt-12 pb-4 text-center animate-slideDown">
           <div className="mb-2 flex justify-center"><Art name={meta.art} className="w-20 h-20" /></div>
           <h1 className="font-display text-[32px] font-bold tracking-wide leading-tight">{heading}</h1>
           {isMafia && partnerPick && (
@@ -177,7 +178,7 @@ export function MafiaNightScreen() {
           <div className="flex-1 flex flex-col items-center justify-center text-center animate-fadeInUp gap-4">
             <Art name="role-sleep" className="w-32 h-32 animate-float" />
             <p className="font-body text-white/75 text-base max-w-[260px]">
-              You have no night action. Chill for a moment so nobody can tell roles apart, then pass it on.
+              You have no night action. Chill for a moment so nobody can tell roles apart{solo ? "." : ", then pass it on."}
             </p>
           </div>
         ) : (
@@ -190,7 +191,7 @@ export function MafiaNightScreen() {
         <div className="fixed bottom-0 left-0 right-0 p-5 flex justify-center">
           {player.role === "civilian" ? (
             <button onClick={finishTurn} className="btn-big btn-white text-xl max-w-lg w-full">
-              DONE, PASS THE PHONE
+              {solo ? "DONE" : "DONE, PASS THE PHONE"}
             </button>
           ) : (
             <button

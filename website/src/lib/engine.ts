@@ -15,6 +15,12 @@ export function assignRoles(players: Player[], imposterCount: 1 | 2): Player[] {
   }));
 }
 
+// Always a civilian, so nobody opens the round without the word
+export function pickFirst(players: Player[]): string {
+  const civilians = players.filter((p) => p.role === "civilian");
+  return civilians[Math.floor(Math.random() * civilians.length)]?.id ?? "";
+}
+
 export function pickWord(categoryId: string, usedWords: string[] = []): string {
   const cat = CATEGORIES.find((c) => c.id === categoryId);
   if (!cat) return "";
