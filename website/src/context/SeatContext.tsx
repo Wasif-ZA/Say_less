@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useReducer } from "react";
+import { createContext } from "react";
+import { useGameReducer } from "@/hooks/useRoom";
 import type { SeatState, SeatAction } from "@/lib/seat/types";
 import { seatReducer, initialSeatState } from "@/lib/seat/reducer";
 
@@ -12,7 +13,7 @@ interface SeatContextValue {
 export const SeatContext = createContext<SeatContextValue | null>(null);
 
 export function SeatProvider({ children }: { children: React.ReactNode }) {
-  const [state, dispatch] = useReducer(seatReducer, initialSeatState);
+  const [state, dispatch] = useGameReducer("seat", seatReducer, initialSeatState);
 
   return (
     <SeatContext.Provider value={{ state, dispatch }}>

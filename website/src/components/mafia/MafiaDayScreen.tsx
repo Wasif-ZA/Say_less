@@ -3,20 +3,21 @@
 import { useEffect, useState } from "react";
 import { beep, unlockSound } from "@/lib/sound";
 import { useMafia } from "@/hooks/useMafia";
+import { useRoom, useShared, useTurn } from "@/hooks/useRoom";
 import { alivePlayers } from "@/lib/mafia/engine";
 import { ScreenWrapper } from "../ScreenWrapper";
 
 const DEBATE_SECONDS = 120;
 
 function DebateTimer() {
-  const [left, setLeft] = useState(DEBATE_SECONDS);
-  const [running, setRunning] = useState(false);
+  const [left, setLeft] = useShared("left", DEBATE_SECONDS);
+  const [running, setRunning] = useShared("running", false);
 
   useEffect(() => {
     if (!running) return;
     const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(t);
-  }, [running]);
+  }, [running, setLeft]);
 
   useEffect(() => {
     if (left > 0) return;
@@ -44,7 +45,15 @@ export function MafiaDayScreen() {
   const [confirming, setConfirming] = useState(false);
 
   const alive = alivePlayers(state.players);
+  const online = useRoom() !== null;
+  const { player: voter, solo } = useTurn(alive, 0);
   const selectedPlayer = alive.find((p) => p.id === selectedId);
+
+  function vote(targetId: string | null) {
+    setSelectedId(null);
+    setConfirming(false);
+    dispatch({ type: "DAY_VOTE", targetId });
+  }
 
   if (confirming && selectedPlayer) {
     return (
@@ -52,10 +61,10 @@ export function MafiaDayScreen() {
         <div className="flex flex-col items-center gap-5 text-center animate-bounceIn">
           <div className="text-[80px]">⚖️</div>
           <h2 className="font-poster text-[36px] font-normal uppercase leading-tight">
-            Eliminate<br />{selectedPlayer.name}?
+            {online ? "Vote for" : "Eliminate"}<br />{selectedPlayer.name}?
           </h2>
           <p className="font-body text-white/75 text-base max-w-[260px]">
-            The town has spoken. No take-backs.
+            {online ? "Votes stay secret until everyone is in." : "The town has spoken. No take-backs."}
           </p>
         </div>
         <div className="flex gap-3 w-full max-w-sm mt-10 animate-fadeInUp stagger-2">
@@ -63,11 +72,11 @@ export function MafiaDayScreen() {
             Back
           </button>
           <button
-            onClick={() => dispatch({ type: "DAY_VOTE", targetId: selectedPlayer.id })}
+            onClick={() => vote(selectedPlayer.id)}
             className="btn-big btn-red text-lg flex-1"
             style={{ height: 60 }}
           >
-            Eliminate
+            {online ? "Vote" : "Eliminate"}
           </button>
         </div>
       </div>
@@ -77,7 +86,7 @@ export function MafiaDayScreen() {
   return (
     <ScreenWrapper bgClassName="bg-day">
       {/* Header */}
-      <div className="pt-4 pb-4 text-center animate-slideDown">
+      <div className="pt-12 pb-4 text-center animate-slideDown">
         <p className="font-display font-bold text-white/75 tracking-widest uppercase text-sm mb-1">
           ☀️ Day {state.round}
         </p>
@@ -85,7 +94,7 @@ export function MafiaDayScreen() {
           Who&apos;s the<br />Mafia?
         </h1>
         <p className="font-body text-white/75 mt-2 text-base">
-          Debate, then tap the player everyone agrees on
+          {!online ? "Debate, then tap the player everyone agrees on" : solo ? "Debate, then vote. Most votes goes." : `Debate, then ${voter.name} votes. Most votes goes.`}
         </p>
         <DebateTimer />
       </div>
@@ -119,10 +128,10 @@ export function MafiaDayScreen() {
         </div>
 
         <button
-          onClick={() => dispatch({ type: "DAY_VOTE", targetId: null })}
+          onClick={() => vote(null)}
           className="w-full mt-4 border border-dashed border-white/15 rounded-2xl py-3.5 text-white/75 hover:text-white/70 hover:border-white/30 transition-colors font-body font-semibold text-sm active:scale-[0.98]"
         >
-          🤷 Skip, nobody gets eliminated
+          🤷 {online ? "Vote for nobody" : "Skip, nobody gets eliminated"}
         </button>
       </div>
 

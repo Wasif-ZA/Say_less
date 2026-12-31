@@ -1,5 +1,5 @@
 import type { GameState, GameAction } from "./types";
-import { assignRoles, pickWord } from "./engine";
+import { assignRoles, pickFirst, pickWord } from "./engine";
 import { MAX_PLAYERS, MIN_PLAYERS_FOR_TWO_IMPOSTERS } from "./constants";
 
 export const initialState: GameState = {
@@ -9,6 +9,7 @@ export const initialState: GameState = {
   ],
   categoryId: null,
   secretWord: "",
+  firstPlayerId: "",
   imposterCount: 1,
   timerSeconds: 120,
   hintsEnabled: false,
@@ -73,6 +74,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         phase: "reveal",
         players: assigned,
         secretWord: word,
+        firstPlayerId: pickFirst(assigned),
         currentRevealIndex: 0,
         usedWords: [...state.usedWords, word],
       };
@@ -124,6 +126,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         phase: "reveal",
         players: assigned,
         secretWord: word,
+        firstPlayerId: pickFirst(assigned),
         currentRevealIndex: 0,
         round: state.round + 1,
         usedWords: [...state.usedWords, word],

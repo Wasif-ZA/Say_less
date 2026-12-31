@@ -1,5 +1,6 @@
 "use client";
 
+import { VoteLog } from "@/components/online/VoteLog";
 import { useMafia } from "@/hooks/useMafia";
 import { ROLE_META } from "./roleMeta";
 
@@ -44,6 +45,7 @@ export function MafiaVerdictScreen() {
             </p>
           </>
         )}
+        <VoteLog />
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 p-5 bg-day flex justify-center">

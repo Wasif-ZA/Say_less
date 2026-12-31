@@ -3,20 +3,22 @@
 import { useState } from "react";
 import { PassCover } from "@/components/PassCover";
 import { useGuess } from "@/hooks/useGuess";
+import { useTurn } from "@/hooks/useRoom";
 import { QUESTIONS, WAGERS, parseGuess, roundMultiplier, type Wager } from "@/lib/guess/engine";
+import type { GuessPlayer } from "@/lib/guess/types";
 import { ScreenWrapper } from "../ScreenWrapper";
 
 export function GuessPickScreen() {
   const { state } = useGuess();
-  return <GuessTurn key={`${state.round}-${state.guessTurn}`} />;
+  const { player, solo } = useTurn(state.players, state.guessTurn);
+  return <GuessTurn key={`${state.round}-${player.id}`} guesser={player} solo={solo} />;
 }
 
-function GuessTurn() {
+function GuessTurn({ guesser, solo }: { guesser: GuessPlayer; solo: boolean }) {
   const { state, dispatch } = useGuess();
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(solo);
   const [text, setText] = useState("");
   const [wager, setWager] = useState<Wager>(1);
-  const guesser = state.players[state.guessTurn];
   const question = QUESTIONS[state.questionIndex];
   const value = parseGuess(text);
   const isFinal = roundMultiplier(state.round, state.rounds) > 1;

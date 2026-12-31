@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { Art } from "@/components/Art";
+import { VoteLog } from "@/components/online/VoteLog";
 import { useGame } from "@/hooks/useGame";
+import { useShared } from "@/hooks/useRoom";
 import { ScreenWrapper } from "./ScreenWrapper";
 
 export function LastChanceScreen() {
   const { state, dispatch } = useGame();
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useShared("shown", false);
   const caught = state.players.find((p) => p.id === state.roundScores[state.roundScores.length - 1]?.eliminatedId);
 
   return (
@@ -27,6 +28,7 @@ export function LastChanceScreen() {
             <p className="font-poster text-[40px] uppercase leading-none mt-1 break-words">{state.secretWord}</p>
           </div>
         )}
+        {!shown && <VoteLog />}
       </div>
 
       <div className="flex flex-col gap-3 pt-6">

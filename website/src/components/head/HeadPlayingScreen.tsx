@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useHead } from "@/hooks/useHead";
+import { useRoom } from "@/hooks/useRoom";
+import { useHidesWord } from "./useHidesWord";
 import { COUNTDOWN_SECONDS, currentStreak } from "@/lib/head/engine";
 import { beep } from "@/lib/sound";
 
@@ -9,7 +11,10 @@ const TAP_LOCK_MS = 300;
 
 export function HeadPlayingScreen() {
   const { state, dispatch } = useHead();
-  const [startAt] = useState(() => Date.now());
+  const room = useRoom();
+  const guesser = state.players[state.turn % state.players.length];
+  const { others, hide } = useHidesWord(guesser.name);
+  const [startAt] = useState(() => room?.stepStart ?? Date.now());
   const [now, setNow] = useState(startAt);
   const [flash, setFlash] = useState<"got" | "skip" | null>(null);
   const lastTap = useRef(0);
@@ -59,22 +64,22 @@ export function HeadPlayingScreen() {
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
         {countdown > 0 ? (
           <>
-            <p className="text-xl font-bold">On your forehead!</p>
+            <p className="text-xl font-bold">{!others ? "On your forehead!" : hide ? "Get ready to guess" : `${guesser.name} is guessing`}</p>
             <p key={countdown} className="font-poster text-[140px] leading-none animate-bounceIn">{countdown}</p>
           </>
         ) : (
           <>
             <p className="font-poster text-[40px] leading-none tabular-nums">{timeLeft}</p>
-            <h1 key={state.deckPos} className="font-poster text-[64px] uppercase leading-[0.95] mt-6 break-words animate-bounceIn">
-              {state.deck[state.deckPos]}
+            <h1 key={`word-${state.deckPos}`} className="font-poster text-[64px] uppercase leading-[0.95] mt-6 break-words animate-bounceIn">
+              {hide ? "What is it?" : state.deck[state.deckPos]}
             </h1>
             <p className="font-bold mt-6">{got} guessed</p>
-            {streak >= 2 && <p key={streak} className="font-poster text-3xl uppercase mt-2 animate-bounceIn">🔥 {streak} in a row</p>}
+            {streak >= 2 && <p key={`streak-${streak}`} className="font-poster text-3xl uppercase mt-2 animate-bounceIn">🔥 {streak} in a row</p>}
           </>
         )}
       </div>
 
-      <div className="absolute inset-0 flex">
+      <div className={`absolute inset-0 flex ${hide ? "invisible" : ""}`}>
         <button onClick={() => answer(false)} aria-label="Skip" className="flex-1 flex items-end justify-start p-6 pb-10 font-bold">
           ← Skip
         </button>

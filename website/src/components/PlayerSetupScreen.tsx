@@ -3,6 +3,8 @@
 import { SavedCrews } from "@/components/SavedCrews";
 import { useEffect, useRef, useState } from "react";
 import { useGame } from "@/hooks/useGame";
+import { useRoom } from "@/hooks/useRoom";
+import { RoomPlayers } from "@/components/online/RoomPlayers";
 import { MIN_PLAYERS, MAX_PLAYERS, MIN_PLAYERS_FOR_TWO_IMPOSTERS, STORAGE_KEYS } from "@/lib/constants";
 import { loadFromStorage, saveToStorage } from "@/lib/storage";
 import { ScreenWrapper } from "./ScreenWrapper";
@@ -11,6 +13,7 @@ import { ScreenWrapper } from "./ScreenWrapper";
 export function PlayerSetupScreen() {
   const { state, dispatch } = useGame();
   const initialized = useRef(false);
+  const online = useRoom() !== null;
   const [editingId, setEditingId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -87,7 +90,7 @@ export function PlayerSetupScreen() {
   return (
     <ScreenWrapper bgClassName="bg-imposter">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6 pt-2">
+      <div className="flex items-center justify-between mb-6 pt-12">
         <div className="w-11 h-11" />
         <h1 className="font-display text-3xl font-bold tracking-wide drop-shadow-md">Settings</h1>
         <div className="w-10" />
@@ -101,6 +104,7 @@ export function PlayerSetupScreen() {
         />
 
         {/* Players, name list */}
+        {online ? <RoomPlayers /> : (
         <div className="card-surface rounded-[24px] p-5 border border-white/10">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -159,6 +163,7 @@ export function PlayerSetupScreen() {
             </button>
           )}
         </div>
+        )}
 
         {/* Hints toggle */}
         <div className="card-surface rounded-[24px] p-6 border border-white/10">

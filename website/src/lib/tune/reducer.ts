@@ -71,6 +71,9 @@ export function tuneReducer(state: TuneState, action: TuneAction): TuneState {
     case "SET_CLUE":
       return { ...state, clue: action.clue.trim(), phase: "guess" };
 
+    case "MOVE_NEEDLE":
+      return state.phase === "guess" ? { ...state, guess: action.value } : state;
+
     case "LOCK_GUESS": {
       const last = state.round + 1 >= gameRounds(state.players, state.laps, state.bonusRounds);
       const base = pointsFor(action.value, state.target);

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTune } from "@/hooks/useTune";
+import { useTurn } from "@/hooks/useRoom";
 import { SPECTRUMS, gameRounds, psychicFor } from "@/lib/tune/engine";
 import { ScreenWrapper } from "../ScreenWrapper";
 import { Dial } from "./Dial";
@@ -9,9 +10,10 @@ import { PassCover } from "@/components/PassCover";
 
 export function TunePsychicScreen() {
   const { state, dispatch } = useTune();
-  const [shown, setShown] = useState(false);
-  const [clue, setClue] = useState("");
   const psychic = psychicFor(state.players, state.round);
+  const { solo } = useTurn(state.players, 0);
+  const [shown, setShown] = useState(solo);
+  const [clue, setClue] = useState("");
   const spectrum = SPECTRUMS[state.spectrumIndex];
   const total = gameRounds(state.players, state.laps, state.bonusRounds);
   const isFinal = state.round + 1 >= total;
@@ -52,7 +54,7 @@ export function TunePsychicScreen() {
           placeholder="Say less. A word or two."
           className="w-full rounded-2xl border-[2.5px] border-ink bg-paper px-4 py-3 text-lg font-semibold placeholder:text-ink-2/60"
         />
-        <p className="text-ink-2 text-sm mt-2">Say it out loud too. Then hit hide before you pass the phone.</p>
+        <p className="text-ink-2 text-sm mt-2">{solo ? "Say it out loud too." : "Say it out loud too. Then hit hide before you pass the phone."}</p>
       </div>
 
       <div className="mt-auto pt-6">
@@ -61,7 +63,7 @@ export function TunePsychicScreen() {
           disabled={!ready}
           className={`btn-big btn-glass text-xl ${ready ? "" : "opacity-40"}`}
         >
-          HIDE THE TARGET
+          {solo ? "SEND THE CLUE" : "HIDE THE TARGET"}
         </button>
       </div>
     </ScreenWrapper>

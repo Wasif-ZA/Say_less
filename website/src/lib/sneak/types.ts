@@ -28,7 +28,6 @@ export type SneakAction =
   | { type: "SET_MINUTES"; minutes: number }
   | { type: "START_GAME"; missions: Record<string, number> }
   | { type: "NEXT_DEAL" }
-  | { type: "START_LIVE" }
   | { type: "SET_RESULT"; playerId: string; result: SneakResult | null }
   | { type: "FINISH_DEBRIEF" }
   | { type: "NEW_ROUND"; missions: Record<string, number> }

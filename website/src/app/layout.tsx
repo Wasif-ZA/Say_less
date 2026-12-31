@@ -16,7 +16,7 @@ const grotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: "Say Less",
-  description: "Pass-and-play party games: Imposter Party and Mafia.",
+  description: "Party games for one phone passed around, or one phone each.",
 };
 
 export default function RootLayout({

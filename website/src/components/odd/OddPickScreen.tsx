@@ -3,19 +3,20 @@
 import { useState } from "react";
 import { PassCover } from "@/components/PassCover";
 import { useOdd } from "@/hooks/useOdd";
+import { useTurn } from "@/hooks/useRoom";
 import { PROMPTS, isFinalRound } from "@/lib/odd/engine";
-import type { OddChoice } from "@/lib/odd/types";
+import type { OddChoice, OddPlayer } from "@/lib/odd/types";
 import { ScreenWrapper } from "../ScreenWrapper";
 
 export function OddPickScreen() {
   const { state } = useOdd();
-  return <PickTurn key={`${state.round}-${state.pickTurn}`} />;
+  const { player, solo } = useTurn(state.players, state.pickTurn);
+  return <PickTurn key={`${state.round}-${player.id}`} picker={player} solo={solo} />;
 }
 
-function PickTurn() {
+function PickTurn({ picker, solo }: { picker: OddPlayer; solo: boolean }) {
   const { state, dispatch } = useOdd();
-  const [shown, setShown] = useState(false);
-  const picker = state.players[state.pickTurn];
+  const [shown, setShown] = useState(solo);
   const options = PROMPTS[state.promptIndex];
   const final = isFinalRound(state.round, state.rounds);
   const twist = [state.contrarian && "Contrarian round", final && "Double points"].filter(Boolean).join(" · ");

@@ -3,19 +3,21 @@
 import { useState } from "react";
 import { PassCover } from "@/components/PassCover";
 import { useSneak } from "@/hooks/useSneak";
+import { useTurn } from "@/hooks/useRoom";
 import { MISSIONS } from "@/lib/sneak/engine";
+import type { SneakPlayer } from "@/lib/sneak/types";
 import { unlockSound } from "@/lib/sound";
 import { ScreenWrapper } from "../ScreenWrapper";
 
 export function SneakDealScreen() {
   const { state } = useSneak();
-  return <DealTurn key={`${state.round}-${state.dealTurn}`} />;
+  const { player, solo } = useTurn(state.players, state.dealTurn);
+  return <DealTurn key={`${state.round}-${player.id}`} player={player} solo={solo} />;
 }
 
-function DealTurn() {
+function DealTurn({ player, solo }: { player: SneakPlayer; solo: boolean }) {
   const { state, dispatch } = useSneak();
-  const [shown, setShown] = useState(false);
-  const player = state.players[state.dealTurn];
+  const [shown, setShown] = useState(solo);
   const isLast = state.dealTurn + 1 >= state.players.length;
 
   if (!shown) {
@@ -30,9 +32,8 @@ function DealTurn() {
   }
 
   function next() {
-    if (!isLast) return dispatch({ type: "NEXT_DEAL" });
     unlockSound();
-    dispatch({ type: "START_LIVE" });
+    dispatch({ type: "NEXT_DEAL" });
   }
 
   return (

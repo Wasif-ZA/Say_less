@@ -14,7 +14,7 @@ export function SeatAccuseScreen() {
   return (
     <ScreenWrapper bgClassName="bg-seat">
       <div className="pt-14 text-center animate-slideDown">
-        <span className="clip-label">{isLast ? "FINAL ROUND Â· DOUBLE" : `Round ${state.round + 1}`}</span>
+        <span className="clip-label">{isLast ? "FINAL ROUND · DOUBLE" : `Round ${state.round + 1}`}</span>
         <h1 className="font-poster text-[34px] uppercase leading-tight mt-4 break-words">
           {state.accuse && guess
             ? state.accuse.hit

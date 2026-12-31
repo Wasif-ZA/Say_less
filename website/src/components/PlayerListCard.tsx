@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { RoomPlayers } from "@/components/online/RoomPlayers";
+import { useRoom } from "@/hooks/useRoom";
 
 interface PlayerListCardProps {
   players: { id: string; name: string }[];
@@ -18,6 +20,9 @@ export function PlayerListCard({ players, min, onAdd, onRemove, onRename }: Play
     inputRef.current?.focus();
     inputRef.current?.select();
   }, [editingId]);
+
+  const online = useRoom() !== null;
+  if (online) return <RoomPlayers />;
 
   function handleRename(id: string, rawName: string) {
     let name = rawName.trim();

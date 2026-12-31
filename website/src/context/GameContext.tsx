@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useReducer } from "react";
+import { createContext } from "react";
+import { useGameReducer } from "@/hooks/useRoom";
 import type { GameState, GameAction } from "@/lib/types";
 import { gameReducer, initialState } from "@/lib/reducer";
 
@@ -12,7 +13,7 @@ interface GameContextValue {
 export const GameContext = createContext<GameContextValue | null>(null);
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
-  const [state, dispatch] = useReducer(gameReducer, initialState);
+  const [state, dispatch] = useGameReducer("imposter", gameReducer, initialState);
 
   return (
     <GameContext.Provider value={{ state, dispatch }}>

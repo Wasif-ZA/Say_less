@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Art } from "@/components/Art";
 import { usePotato } from "@/hooks/usePotato";
 import { dealPotato } from "@/lib/potato/engine";
+import { beep } from "@/lib/sound";
 import { ScreenWrapper } from "../ScreenWrapper";
 
 export function PotatoBoomScreen() {
@@ -12,6 +13,7 @@ export function PotatoBoomScreen() {
   const isLast = state.round + 1 >= state.rounds;
 
   useEffect(() => {
+    beep(110, 600, 0.3);
     navigator.vibrate?.([400, 100, 400]);
   }, []);
 

@@ -1,15 +1,16 @@
 "use client";
 
 import { line, useMountSeed } from "@/lib/lines";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useGame } from "@/hooks/useGame";
+import { useShared } from "@/hooks/useRoom";
 import { getCategoryById } from "@/lib/wordbanks";
 
 export function DiscussionScreen() {
   const { state, dispatch } = useGame();
-  const [timeLeft, setTimeLeft] = useState(state.timerSeconds || 0);
-  const [elapsed, setElapsed] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [timeLeft, setTimeLeft] = useShared("left", state.timerSeconds || 0);
+  const [elapsed, setElapsed] = useShared("elapsed", 0);
+  const [isPaused, setIsPaused] = useShared("paused", false);
   const seed = useMountSeed();
   const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined);
   const noTimer = state.timerSeconds === 0;
@@ -35,7 +36,7 @@ export function DiscussionScreen() {
       }
     }, 1000);
     return () => clearInterval(intervalRef.current);
-  }, [isPaused, noTimer, dispatch]);
+  }, [isPaused, noTimer, dispatch, setElapsed, setTimeLeft]);
 
   const displayTime = noTimer ? elapsed : timeLeft;
   const minutes = Math.floor(displayTime / 60);
@@ -53,7 +54,7 @@ export function DiscussionScreen() {
     <div className="fixed inset-0 bg-imposter flex flex-col px-5"
       style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
-      <div className="pt-10 animate-slideDown">
+      <div className="pt-18 animate-slideDown">
         <span className="badge bg-paper text-ink px-4! py-1! text-[15px]!">{category?.emoji} {category?.name}</span>
       </div>
 

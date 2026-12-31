@@ -4,6 +4,7 @@ import { line, useMountSeed } from "@/lib/lines";
 import { Art } from "@/components/Art";
 import { useRef, useState, useCallback } from "react";
 import { useGame } from "@/hooks/useGame";
+import { useTurn } from "@/hooks/useRoom";
 import { getCategoryById, getHintForWord } from "@/lib/wordbanks";
 
 type RevealPhase = "hidden" | "revealing" | "revealed" | "hiding";
@@ -18,14 +19,10 @@ export function RoleRevealScreen() {
   const lockedRef = useRef(false);
   const seed = useMountSeed();
 
-  const player = state.players[state.currentRevealIndex];
+  const { player, solo } = useTurn(state.players, state.currentRevealIndex);
   const category = getCategoryById(state.categoryId || "");
 
-  // Randomly pick a civilian to go first (stable for the round)
-  const [firstPlayer] = useState(() => {
-    const civilians = state.players.filter((p) => p.role === "civilian");
-    return civilians[Math.floor(Math.random() * civilians.length)];
-  });
+  const firstPlayer = state.players.find((p) => p.id === state.firstPlayerId);
 
   // Advance to next player
   const advance = useCallback(() => {
@@ -138,8 +135,8 @@ export function RoleRevealScreen() {
         )}
 
         {phase === "revealed" && (
-          <button onClick={dismiss} className="absolute inset-0 w-full h-full z-10" aria-label="Hide and pass">
-            <span className="absolute bottom-6 left-5 right-5 btn-big btn-glass text-xl w-auto!">Hide and pass</span>
+          <button onClick={dismiss} className="absolute inset-0 w-full h-full z-10" aria-label={solo ? "Hide" : "Hide and pass"}>
+            <span className="absolute bottom-6 left-5 right-5 btn-big btn-glass text-xl w-auto!">{solo ? "Got it, hide" : "Hide and pass"}</span>
           </button>
         )}
       </div>
@@ -156,7 +153,7 @@ export function RoleRevealScreen() {
         onTouchMove={phase === "hidden" ? (e) => onMove(e.touches[0].clientY) : undefined}
         onTouchEnd={phase === "hidden" ? onUp : undefined}
       >
-        <p className="text-[14px] font-bold text-ink-2">Player {state.currentRevealIndex + 1} of {state.players.length}</p>
+        <p className={`text-[14px] font-bold text-ink-2 ${solo ? "invisible" : ""}`}>Player {state.currentRevealIndex + 1} of {state.players.length}</p>
         <h1 className="font-poster text-[56px] leading-none uppercase mt-1 text-center break-words text-balance">{player.name}</h1>
 
         <div className="flex-1 w-full flex items-center justify-center">
